@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Juventud Cruz Roja</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f4f4f4; display: flex; justify-content: center; padding: 20px; }
+        .card { background: white; padding: 30px; border-radius: 15px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); max-width: 500px; width: 100%; text-align: center; }
+        .red { color: #e30613; }
+        button { background-color: #e30613; color: white; border: none; padding: 12px 20px; border-radius: 25px; cursor: pointer; font-size: 16px; margin: 10px 0; width: 100%; transition: 0.3s; }
+        button:hover { background-color: #b3050f; }
+        .option { background: #f9f9f9; border: 1px solid #ddd; text-align: left; padding: 15px; border-radius: 10px; margin-bottom: 10px; cursor: pointer; transition: 0.2s; }
+        .option:hover { background: #ffebeb; border-color: #e30613; }
+        #result { display: none; }
+        .progress { font-size: 12px; color: #666; margin-bottom: 10px; }
+    </style>
+</head>
+<body>
+
+<div class="card" id="quiz-card">
+    <h2 class="red">Test de Orientación</h2>
+    <p>Cruz Roja de la Juventud (Bogotá - Cund.)</p>
+    <hr>
+    <div id="question-container">
+        <div class="progress" id="progress">Pregunta 1 de 10</div>
+        <h3 id="question-text">Cargando...</h3>
+        <div id="options-container"></div>
+    </div>
+
+    <div id="result">
+        <h2 class="red">¡Tu Match es: <span id="zone-name"></span>!</h2>
+        <p id="zone-desc"></p>
+        <button onclick="location.reload()">Reiniciar Test</button>
+    </div>
+</div>
+
+<script>
+    const questions = [
+        { q: "Es domingo y hay actividad en un parque. ¿Qué prefieres?", a: "Hablar con vecinos para que dialoguen.", b: "Enseñar a cuidar árboles y agua.", c: "Jugar y cantar con los niños.", d: "Enseñar primeros auxilios.", e: "Organizar la logística con otros líderes." },
+        { q: "Hay una pelea en tu grupo. Tú...", a: "Buscas mediación y diálogo.", b: "Cuidas que no dañen el espacio.", c: "Distraes a los niños presentes.", d: "Estás listo para dar apoyo médico.", e: "Propones reglas de convivencia." },
+        { q: "¿Qué 'superpoder' darías a tu barrio?", a: "Reconciliación y paz.", b: "Equilibrio ambiental.", c: "Educación con amor para niños.", d: "Prevención y salud.", e: "Liderazgo y organización." },
+        { q: "Taller en un colegio. ¿Qué tema eliges?", a: "DD.HH. y prevención de bullying.", b: "Huertas y humedales.", c: "Valores y juegos infantiles.", d: "Salud sexual y mental.", e: "Liderazgo y gobierno escolar." },
+        { q: "¿Qué te hace sentir más orgullo?", a: "Ver a dos enemigos dándose la mano.", b: "Ver un humedal limpio.", c: "Ver a un niño sonreír aprendiendo.", d: "Saber que alguien salvó una vida.", e: "Ver a otros jóvenes liderando." },
+        { q: "¿Qué ves más en tus redes?", a: "Justicia social y paz.", b: "Ecología y naturaleza.", c: "Pedagogía y creatividad.", d: "Salud y bienestar.", e: "Liderazgo y gestión." },
+        { q: "Encuentras un río sucio. ¿Qué piensas?", a: "Causará líos entre vecinos.", b: "Debemos enseñar a limpiarlo.", c: "Hagamos un cuento para niños sobre el río.", d: "Puede causar enfermedades.", e: "Organizaré a los voluntarios para actuar." },
+        { q: "En una emergencia, tú...", a: "Mantienes la calma del grupo.", b: "Evacuas sin dañar el entorno.", c: "Cuidas la calma de los niños.", d: "Brindas primeros auxilios.", e: "Asignas tareas y organizas." },
+        { q: "¿Tu frase favorita?", a: "Hablando se entiende la gente.", b: "Naturaleza sana, gente sana.", c: "Niños felices, futuro mejor.", d: "Prevenir es salvar vidas.", e: "Liderar es servir." },
+        { q: "¿Por qué ser voluntario un sábado?", a: "Para transformar violencia en paz.", b: "Porque el planeta lo necesita.", c: "Por los niños que me esperan.", d: "Para cuidar la vida de otros.", e: "Para ser el líder que mi ciudad necesita." }
+    ];
+
+    let currentQ = 0;
+    let scores = { a: 0, b: 0, c: 0, d: 0, e: 0 };
+
+    const zones = {
+        a: ["ZONA PAZ", "Eres un puente entre personas. Tu misión es fortalecer la convivencia y los DD.HH. en las comunidades."],
+        b: ["ZONA VERDE", "Eres el guardián del entorno. Tu misión es desarrollar capacidades ambientales y proteger la biodiversidad."],
+        c: ["SEMILLAS", "Eres formador de futuro. Tu misión es potenciar los valores y la resiliencia en niños de 6 a 13 años."],
+        d: ["ZONA VIDA", "Eres promotor de bienestar. Tu misión es enseñar el autocuidado, la salud y la prevención en Bogotá."],
+        e: ["DESAFÍO ESCOLAR", "Eres un motor de cambio. Tu misión es empoderar el liderazgo juvenil dentro de las instituciones educativas."]
+    };
+
+    function loadQuestion() {
+        if (currentQ < questions.length) {
+            document.getElementById('progress').innerText = `Pregunta ${currentQ + 1} de 10`;
+            document.getElementById('question-text').innerText = questions[currentQ].q;
+            const optionsDiv = document.getElementById('options-container');
+            optionsDiv.innerHTML = '';
+            ['a','b','c','d','e'].forEach(letra => {
+                const btn = document.createElement('div');
+                btn.className = 'option';
+                btn.innerText = questions[currentQ][letra];
+                btn.onclick = () => next(letra);
+                optionsDiv.appendChild(btn);
+            });
+        } else {
+            showResult();
+        }
+    }
+
+    function next(letra) {
+        scores[letra]++;
+        currentQ++;
+        loadQuestion();
+    }
+
+    function showResult() {
+        document.getElementById('question-container').style.display = 'none';
+        const winner = Object.keys(scores).reduce((a, b) => scores[a] > scores[b] ? a : b);
+        document.getElementById('result').style.display = 'block';
+        document.getElementById('zone-name').innerText = zones[winner][0];
+        document.getElementById('zone-desc').innerText = zones[winner][1];
+    }
+
+    loadQuestion();
+</script>
+
+</body>
+</html>
